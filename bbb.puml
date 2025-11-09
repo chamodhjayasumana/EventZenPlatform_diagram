@@ -1,0 +1,96 @@
+@startuml
+title EventZen Platform - Container Diagram
+
+' ---------- Global Styles ----------
+skinparam backgroundColor #FFFFFF
+skinparam shadowing true
+skinparam rectangleStyle rounded
+skinparam linetype ortho
+skinparam defaultTextAlignment center
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.2
+skinparam nodesep 70
+skinparam ranksep 70
+skinparam dpi 120
+
+skinparam rectangle {
+  FontColor #000000
+  FontSize 14
+  BorderColor #004C80
+}
+skinparam actor {
+  BackgroundColor #C8E6C9
+  BorderColor #2E7D32
+  FontSize 13
+}
+skinparam database {
+  BackgroundColor #E1BEE7
+  BorderColor #6A1B9A
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #FBC02D
+  FontSize 12
+}
+skinparam ArrowFontSize 13
+
+' ---------- MAIN SYSTEM ----------
+rectangle "EventZen Platform [Software System]" as Platform #E3F2FD {
+
+  ' ---- Left: Users ----
+  rectangle "EventZen Users" as UsersBox #FFFFFF {
+    top to bottom direction
+    actor "Admin" as Admin
+    actor "Attendee" as Attendee
+    actor "Vendor" as Vendor
+    actor "Planner" as Planner
+  }
+
+  ' ---- Center: Web Frontend ----
+  rectangle "Web Application\n[Container: React]" as WebApp #90CAF9
+
+  ' ---- Right: Backend ----
+  rectangle "Backend API\n[Container: Node.js / Express]" as Backend #64B5F6
+
+  ' ---- Below Backend: Services ----
+  rectangle "AI Recommendation Service\n[Microservice]" as AI #FFE0B2
+  rectangle "Payment Service\n[Microservice]" as PaySvc #FFECB3
+  rectangle "Notification Service\n[Microservice]" as Notif #FFF59D
+
+  ' ---- Database ----
+  database "Main Database\n[MongoDB]" as DB
+}
+
+' ---------- EXTERNAL SYSTEMS ----------
+rectangle "Email / SMS Provider\n[External System]" as ExtNotify #FFCDD2
+rectangle "Payment Gateway\n[External System]" as ExtPay #F8BBD0
+
+' ---------- CONNECTIONS ----------
+
+' Users to WebApp
+Admin    --> WebApp : uses via HTTPS
+Attendee --> WebApp : uses via HTTPS
+Vendor   --> WebApp : uses via HTTPS
+Planner  --> WebApp : uses via HTTPS
+
+' WebApp to Backend
+WebApp --> Backend : REST / JSON API Calls
+
+' Backend to Core Components
+Backend --> AI     : Request Recommendations
+Backend --> PaySvc : Create Payments
+Backend --> Notif  : Send Notification Requests
+Backend --> DB     : Read / Write Data
+AI --> DB          : Read Historical Data
+
+' Internal -> External Systems
+Notif --> ExtNotify : Send Email / SMS (API)
+PaySvc --> ExtPay   : Secure Payment API
+
+' Notifications Back to Users
+ExtNotify --> Admin    : System Alerts
+ExtNotify --> Attendee : Tickets / Reminders
+ExtNotify --> Vendor   : Booking Alerts
+ExtNotify --> Planner  : Confirmations
+
+@enduml

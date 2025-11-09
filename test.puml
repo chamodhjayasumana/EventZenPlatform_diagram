@@ -1,0 +1,82 @@
+@startuml
+title Genius Web Application - Container Diagram
+
+' ---------------- Global Styles ----------------
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam rectangleStyle rounded
+skinparam linetype ortho
+skinparam ArrowColor #444444
+skinparam ArrowThickness 1
+
+skinparam rectangle {
+  BackgroundColor #CFE8FF
+  BorderColor #004C80
+}
+skinparam actor {
+  BackgroundColor #99CCFF
+  BorderColor #004C80
+}
+skinparam database {
+  BackgroundColor #CFE8FF
+  BorderColor #004C80
+}
+
+' Arrange top to bottom layout
+top to bottom direction
+
+' ---------------- Actors ----------------
+actor "Customer\n[Person]\nPlans events & gives feedback" as Customer
+actor "Vendor\n[Person]\nProvides event services" as Vendor
+actor "Admin\n[Person]\nApproves & manages system" as Admin
+
+' Force equal spacing for top row
+Customer -[hidden]-> Vendor
+Vendor -[hidden]-> Admin
+
+' ---------------- System Boundary ----------------
+rectangle "Genius Web Application\n[Software System]" as GWA {
+
+  left to right direction
+
+  rectangle "Customer Web Interface\n[Container: React + JS]\nCustomer portal for bookings & feedback" as CWeb
+  rectangle "Vendor Web Interface\n[Container: React + JS]\nVendor onboarding & service management" as VWeb
+  rectangle "Admin Portal\n[Container: React + JS]\nAdmin approvals & monitoring" as AWeb
+
+  rectangle "API Application\n[Container: Spring Boot + Java]\nBusiness logic for events, vendors,\npayments & notifications" as API
+
+  database "Database\n[Container: Firebase]\nStores users, events, vendors,\navailability & payments" as DB
+
+  rectangle "Vendor Approval Listener\n[Container: Worker]\nUpdates vendor approval status" as Approval
+  rectangle "Account Deactivator\n[Container: Worker]\nDisables inactive accounts" as Deact
+  rectangle "Vendor Availability Checker\n[Container: Worker]\nUpdates vendor availability" as AvCheck
+}
+
+' ---------------- External Systems ----------------
+rectangle "Notification System\n[Software System]\nEmail/SMS/push notifications" as Notify #B2E5FF
+rectangle "Payment System\n[Software System]\nHandles online payments" as Pay #B2E5FF
+
+' ---------------- Relationships ----------------
+Customer ..> CWeb : Uses (HTTPS)
+Vendor ..> VWeb : Uses (HTTPS)
+Admin ..> AWeb : Uses (HTTPS)
+
+CWeb --> API : REST/JSON
+VWeb --> API : REST/JSON
+AWeb --> API : REST/JSON
+
+API --> DB : Read/Write
+
+Approval --> DB : Update\nvendor status
+Deact --> DB : Update\naccount status
+AvCheck --> DB : Update\navailability
+
+API ..> Pay : Process payments
+API ..> Notify : Send notifications
+
+Notify ..> Customer : Emails/SMS
+Notify ..> Vendor : Notifications
+Notify ..> Admin : Notifications
+
+@enduml

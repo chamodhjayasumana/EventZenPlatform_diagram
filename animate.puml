@@ -1,0 +1,100 @@
+@startuml
+title EventZen Platform - Container Diagram
+
+' ---------- Global Styles ----------
+skinparam backgroundColor #FFFFFF
+skinparam shadowing true
+skinparam rectangleStyle rounded
+skinparam linetype ortho
+skinparam ArrowColor #444444
+skinparam ArrowThickness 1.2
+skinparam defaultTextAlignment center
+skinparam dpi 120
+
+skinparam rectangle {
+  FontColor #000000
+  FontSize 13
+}
+skinparam actor {
+  BackgroundColor #C8E6C9
+  BorderColor #2E7D32
+}
+skinparam database {
+  BackgroundColor #E1BEE7
+  BorderColor #6A1B9A
+}
+
+left to right direction
+
+' ---------- Left: EventZen Users ----------
+rectangle "EventZen Users" as UsersBox #FFFFFF {
+  left to right direction
+  actor "Planner\n<<External User>>" as Planner
+  actor "Vendor\n<<External User>>" as Vendor
+  actor "Attendee\n<<External User>>" as Attendee
+  actor "Admin\n<<External User>>" as Admin
+  Planner -[hidden]-> Vendor
+  Vendor -[hidden]-> Attendee
+  Attendee -[hidden]-> Admin
+}
+
+' ---------- Center: EventZen Platform ----------
+rectangle "EventZen Platform\n<<Software System>>" as Platform #E3F2FD {
+
+  ' Web client
+  rectangle "Web Application\n<<Container>>\nReact" as WebApp #BBDEFB
+
+  ' Backend core
+  rectangle "Backend API Application\n<<Container>>\nNode.js / Express" as Backend #B3E5FC
+
+  ' API Gateway between web & backend/microservices
+  rectangle "API Gateway\n<<Gateway>>" as APIGW #FFCDD2
+
+  ' Microservices
+  rectangle "AI Recommendation Service\n<<Microservice>>" as AIService #FFE0B2
+  rectangle "Notification Service\n<<Microservice>>" as NotifService #FFF59D
+  rectangle "Payment Service\n<<Microservice>>" as PaymentService #FFECB3
+
+  ' Database
+  database "Main Database\n<<Database>>\nMongoDB" as DB
+
+}
+
+' ---------- Right: External Systems ----------
+rectangle "Email / SMS Provider\n<<External System>>" as ExtNotify #FFF9C4
+rectangle "Payment Gateway\n<<External System>>" as ExtPay #F8BBD0
+rectangle "Analytics / AI API\n<<External System>>" as ExtAI #E1F5FE
+
+ExtNotify -[hidden]-> ExtPay
+ExtPay -[hidden]-> ExtAI
+
+' ---------- Flows: Users -> Web ----------
+Planner --> WebApp : visits EventZen\nvia HTTPS
+Vendor --> WebApp : manages services\nvia HTTPS
+Attendee --> WebApp : browses & books\nvia HTTPS
+Admin --> WebApp : administers platform\nvia HTTPS
+
+' ---------- Web -> Gateway -> Backend ----------
+WebApp --> APIGW : HTTP/JSON requests
+APIGW --> Backend : route API calls
+
+' ---------- Backend -> Microservices & DB ----------
+Backend --> AIService : ask for\nrecommendations
+Backend --> NotifService : send\nnotification requests
+Backend --> PaymentService : create\npayment requests
+Backend --> DB : read/write\nusers, events,\nvendors, payments
+
+AIService --> DB : read\nhistory data
+
+' ---------- Microservices -> External Systems ----------
+NotifService --> ExtNotify : email/SMS API calls
+PaymentService --> ExtPay : payment API calls
+AIService --> ExtAI : optional AI/ML API calls
+
+' ---------- Notifications back to users ----------
+ExtNotify --> Planner : confirmations,\nupdates
+ExtNotify --> Vendor : booking alerts
+ExtNotify --> Attendee : tickets,\nreminders
+ExtNotify --> Admin : system alerts
+
+@enduml

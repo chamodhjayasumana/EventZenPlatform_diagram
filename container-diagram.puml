@@ -1,0 +1,75 @@
+@startuml
+title EventZen Web Application - Container Diagram
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam rectangleStyle rounded
+skinparam linetype ortho
+
+skinparam rectangle {
+  BorderColor #004C80
+  BackgroundColor #CFE8FF
+}
+skinparam actor {
+  BackgroundColor #99CCFF
+  BorderColor #004C80
+}
+skinparam database {
+  BackgroundColor #CFE8FF
+  BorderColor #004C80
+}
+skinparam ArrowColor #555555
+skinparam ArrowThickness 1
+
+' ---------------- People (top) ----------------
+actor "Customer\n[Person]\nPlans events & gives feedback" as Customer
+actor "Vendor\n[Person]\nProvides event services" as Vendor
+actor "Admin\n[Person]\nApproves & manages system" as Admin
+
+Customer -[hidden]-> Vendor
+Vendor -[hidden]-> Admin
+
+' ---------------- System Boundary -------------
+rectangle "EventZen Web Application\n[Software System]" as GWA {
+
+  rectangle "Customer Web Interface\n[Container: React + JS]\nCustomer portal for events,\nbookings, feedback" as CWeb
+  rectangle "Vendor Web Interface\n[Container: React + JS]\nVendor onboarding & services" as VWeb
+  rectangle "Admin Portal\n[Container: React + JS]\nAdmin approvals & monitoring" as AWeb
+
+  rectangle "API Application\n[Container: Spring Boot + Java]\nBusiness logic via REST/HTTPS" as API
+
+  database "Database\n[Container: Firebase]\nUsers, vendors, events,\navailability, payments" as DB
+
+  rectangle "Vendor Approval Listener\n[Container: Worker]\nUpdates vendor approval status" as Approval
+  rectangle "Account Deactivator\n[Container: Worker]\nDeactivates inactive accounts" as Deact
+  rectangle "Vendor Availability Checker\n[Container: Worker]\nMaintains vendor availability" as AvCheck
+}
+
+' ---------------- External Systems ------------
+rectangle "Notification System\n[Software System]\nEmail/SMS/push notifications" as Notify #B2E5FF
+rectangle "Payment System / PayPal\n[Software System]\nPayment processing" as Pay #B2E5FF
+
+' ---------------- Relationships ---------------
+Customer ..> CWeb : Uses (HTTPS)
+Vendor ..> VWeb : Uses (HTTPS)
+Admin ..> AWeb : Uses (HTTPS)
+
+CWeb --> API : REST/JSON
+VWeb --> API : REST/JSON
+AWeb --> API : REST/JSON
+
+API --> DB : Read/Write
+
+Approval --> DB : Update\nvendor status
+Deact --> DB : Update\naccount status
+AvCheck --> DB : Update\navailability
+
+API ..> Pay : Process payments
+API ..> Notify : Request\nnotifications
+
+Notify ..> Customer : Notifications
+Notify ..> Vendor : Notifications
+Notify ..> Admin : Notifications
+
+@enduml

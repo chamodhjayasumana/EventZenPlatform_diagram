@@ -1,0 +1,7 @@
+{
+  "plantuml.server": "https://www.plantuml.com/plantuml",
+  "plantuml.render": "PlantUMLServer",
+  "plantuml.exportFormat": "png",
+"plantuml.render": "PlantUMLServer"
+
+}

@@ -1,0 +1,79 @@
+@startuml
+title EventZen Platform - Container Diagram
+
+' ---------- Global Style ----------
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam rectangleStyle rounded
+skinparam linetype ortho
+skinparam defaultTextAlignment center
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1
+skinparam nodesep 80
+skinparam ranksep 100
+
+skinparam rectangle {
+  BackgroundColor #CFE8FF
+  BorderColor #004C80
+}
+skinparam actor {
+  BackgroundColor #B3E5FC
+  BorderColor #0277BD
+}
+skinparam database {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+
+top to bottom direction
+
+' ---------- Top: EventZen Users (inside box, on same level) ----------
+rectangle "EventZen Users" as UserGroup #FFFFFF {
+  left to right direction
+  actor "Planner\n(Event Organizer)" as Planner
+  actor "Vendor\n(Service Provider)" as Vendor
+  actor "Attendee\n(Event Participant)" as Attendee
+  actor "Admin\n(System Administrator)" as Admin
+
+  Planner -[hidden]-> Vendor
+  Vendor -[hidden]-> Attendee
+  Attendee -[hidden]-> Admin
+}
+
+' ---------- Middle: EventZen Platform ----------
+rectangle "EventZen Platform\n[Software System]" as Platform {
+
+  rectangle "Web Application\n[Container: React]\nUser interface for all roles" as WebApp
+  rectangle "Backend API\n[Container: Node.js / Express]\nHandles business logic, authentication, and data flow" as API
+  rectangle "AI Recommendation Engine\n[Container: Python Service]\nSuggests vendors & budgets" as AI
+  rectangle "Notification Service\n[Container: Worker Service]\nSends emails, SMS, and app alerts" as Notif
+  rectangle "Payment Service\n[Container: Payment Handler]\nProcesses payments and validations" as PaySvc
+  database "Main Database\n[Container: MongoDB]\nStores users, events, vendors, and payment data" as DB
+}
+
+' ---------- Bottom: External Systems ----------
+rectangle "Email / SMS Provider\n(e.g., Twilio, SendGrid)\n[External System]" as ExtNotify #FFF4C1
+rectangle "Payment Gateway\n(e.g., PayPal, Stripe)\n[External System]" as ExtPay #FFD6D6
+ExtNotify -[hidden]-> ExtPay
+
+' ---------- Connections ----------
+Planner --> WebApp : Plans & manages events\n(HTTPS)
+Vendor --> WebApp : Manages services\n(HTTPS)
+Attendee --> WebApp : Books events\n(HTTPS)
+Admin --> WebApp : Oversees system\n(HTTPS)
+
+WebApp --> API : REST / JSON
+API --> DB : Read / Write Data
+API --> AI : Get Suggestions
+AI --> DB : Read History
+API --> Notif : Send Notifications
+API --> PaySvc : Handle Payments
+Notif --> ExtNotify : Email / SMS API
+PaySvc --> ExtPay : Secure Payment API
+
+ExtNotify --> Planner : Confirmations & Updates
+ExtNotify --> Vendor : Booking Alerts
+ExtNotify --> Attendee : Tickets & Reminders
+ExtNotify --> Admin : System Alerts
+
+@enduml
